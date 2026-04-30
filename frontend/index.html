@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub - Платформа для игр</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #2d3436;
+            --light: #f5f6fa;
+            --success: #00b894;
+            --gradient: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(108, 92, 231, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0); }
+        }
+
+        /* Навигация */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Герой секция */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s linear infinite;
+        }
+
+        .hero-content {
+            text-align: center;
+            color: white;
+            z-index: 1;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Карточки игр */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .game-thumbnail {
+            height: 200px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .game-info {
+            padding: 1.5rem;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .game-description {
+            color: #636e72;
+            margin-bottom: 1rem;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #b2bec3;
+            font-size: 0.9rem;
+        }
+
+        /* Форма создания игры */
+        .create-game {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #dfe6e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        /* Профиль */
+        .profile {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .profile-info h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: #636e72;
+            margin-top: 0.5rem;
+        }
+
+        /* Скрытые секции */
+        .section {
+            display: none;
+            padding-top: 100px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1001;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">🎮 GameHub</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showSection('home')">Главная</a></li>
+                <li><a href="#" onclick="showSection('games')">Игры</a></li>
+                <li><a href="#" onclick="showSection('create')">Создать игру</a></li>
+                <li><a href="#" onclick="showSection('profile')">Профиль</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Главная секция -->
+    <section id="home" class="section active">
+        <div class="hero">
+            <div class="hero-content">
+                <h1>Добро пожаловать в GameHub</h1>
+                <p>Создавай, играй, делись своими играми с миром</p>
+                <a href="#" onclick="showSection('games')" class="btn btn-primary">Начать играть</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция игр -->
+    <section id="games" class="section">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Все игры</h1>
+            <div class="games-grid" id="gamesGrid"></div>
+        </div>
+    </section>
+
+    <!-- Секция создания игры -->
+    <section id="create" class="section">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Создать новую игру</h1>
+            <div class="create-game">
+                <form id="createGameForm">
+                    <div class="form-group">
+                        <label for="gameTitle">Название игры</label>
+                        <input type="text" id="gameTitle" required placeholder="Введите название">
+                    </div>
+                    <div class="form-group">
+                        <label for="gameDescription">Описание</label>
+                        <textarea id="gameDescription" required placeholder="Расскажите о своей игре"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="gameCode">Код игры (HTML/JS)</label>
+                        <textarea id="gameCode" required placeholder="<html>...</html>" style="min-height: 300px; font-family: monospace;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Опубликовать игру</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция профиля -->
+    <section id="profile" class="section">
+        <div class="container">
+            <div class="profile" id="profileSection" style="display: block;">
+                <div class="profile-header">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <div class="profile-info">
+                        <h2 id="userName">Пользователь</h2>
+                        <p id="userEmail" style="color: #636e72;">email@example.com</p>
+                    </div>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="gamesCreated">0</div>
+                        <div class="stat-label">Игр создано</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPlays">0</div>
+                        <div class="stat-label">Всего запусков</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="memberSince">0</div>
+                        <div class="stat-label">Дней на сайте</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Уведомление -->
+    <div class="notification" id="notification">Игра успешно создана!</div>
+
+    <script>
+        // API URL
+        const API_URL = 'http://localhost:8000';
+        
+        // Текущий пользователь (для демо)
+        let currentUser = null;
+        let games = [];
+
+        // Инициализация
+        async function init() {
+            await loadGames();
+            createDemoUser();
+        }
+
+        // Создание демо пользователя
+        async function createDemoUser() {
+            try {
+                const response = await fetch(`${API_URL}/users/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'DemoUser',
+                        email: 'demo@gamehub.com'
+                    })
+                });
+                currentUser = await response.json();
+                updateProfileUI();
+            } catch (error) {
+                console.log('Using demo mode');
+                currentUser = {
+                    id: 'demo',
+                    username: 'DemoUser',
+                    email: 'demo@gamehub.com',
+                    created_at: new Date().toISOString()
+                };
+                updateProfileUI();
+            }
+        }
+
+        // Загрузка игр
+        async function loadGames() {
+            try {
+                const response = await fetch(`${API_URL}/games/`);
+                games = await response.json();
+                renderGames();
+            } catch (error) {
+                console.log('No games yet');
+            }
+        }
+
+        // Отображение игр
+        function renderGames() {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+            
+            if (games.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #636e72; font-size: 1.2rem;">Пока нет игр. Будьте первым!</p>';
+                return;
+            }
+
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <div class="game-thumbnail">🎮</div>
+                    <div class="game-info">
+                        <h3 class="game-title">${game.title}</h3>
+                        <p class="game-description">${game.description}</p>
+                        <div class="game-meta">
+                            <span>👁️ ${game.plays} запусков</span>
+                            <span>${new Date(game.created_at).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Переключение секций
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Обновление профиля
+        function updateProfileUI() {
+            if (!currentUser) return;
+            
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userAvatar').textContent = currentUser.username[0].toUpperCase();
+            
+            const userGames = games.filter(g => g.author_id === currentUser.id);
+            document.getElementById('gamesCreated').textContent = userGames.length;
+            
+            const totalPlays = userGames.reduce((sum, g) => sum + g.plays, 0);
+            document.getElementById('totalPlays').textContent = totalPlays;
+            
+            const createdDate = new Date(currentUser.created_at);
+            const daysSince = Math.floor((new Date() - createdDate) / (1000 * 60 * 60 * 24));
+            document.getElementById('memberSince').textContent = daysSince;
+        }
+
+        // Создание игры
+        document.getElementById('createGameForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const gameData = {
+                title: document.getElementById('gameTitle').value,
+                description: document.getElementById('gameDescription').value,
+                code: document.getElementById('gameCode').value,
+                author_id: currentUser.id
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/games/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(gameData)
+                });
+                
+                if (response.ok) {
+                    const newGame = await response.json();
+                    games.push(newGame);
+                    renderGames();
+                    showNotification('Игра успешно создана! 🎉');
+                    document.getElementById('createGameForm').reset();
+                    updateProfileUI();
+                    showSection('games');
+                }
+            } catch (error) {
+                console.error('Error creating game:', error);
+            }
+        });
+
+        // Показ уведомления
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+
+        // Запуск
+        init();
+    </script>
+</body>
+</html>
